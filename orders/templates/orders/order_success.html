@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="food-card">
+        <div class="food-details">
+
+            <h1 class="price">🎉 Order Placed Successfully!</h1>
+
+            <p>Thank you for ordering with us.</p>
+
+            {% for order in orders %}
+                <hr><br><br>
+                <h3>Order #{{ order.id }}</h3>
+                <p>Restaurant: {{ order.restaurant.name }}</p>
+                <p>Total: ₹{{ order.total_amount }}</p>
+                <p>Status: {{ order.status }}</p>
+            {% endfor %}
+            <hr>
+                <h2>Total Payment: ₹{{ payment.amount }}</h2>
+                <p>Payment Status: {{ payment.status }}</p>
+
+            <div class="button-group">
+    <a href="{% url 'my_orders' %}">View My Orders</a>
+    <a href="{% url 'home' %}">Continue Shopping</a>
+</div>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

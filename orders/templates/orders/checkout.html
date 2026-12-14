@@ -1,0 +1,223 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout - Food Delivery\</title>
+<link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+
+<style>
+    .checkout-container {
+        max-width: 850px;
+        width: 92%;
+        margin: 40px auto;
+    }
+
+    .checkout-box {
+        background: white;
+        padding: 30px;
+        margin: 25px 0;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+    }
+
+    .checkout-box h2 {
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .checkout-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 18px;
+        margin-bottom: 12px;
+        background: #d82b65;
+        color: white;
+        border-radius: 10px;
+    }
+
+    .checkout-item p {
+        margin-top: 6px;
+    }
+
+    .combo-item {
+        background: #8b542e;
+    }
+
+    .checkout-address {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .checkout-address textarea {
+        width: 100%;
+        min-height: 130px;
+        padding: 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 16px;
+        resize: vertical;
+    }
+
+    .checkout-address button {
+        align-self: flex-end;
+        padding: 14px 30px;
+        background: #fc8019;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .checkout-address button:hover {
+        background: #e56d0b;
+    }
+
+    .checkout-total {
+        text-align: right;
+        color: #fc8019;
+        margin-top: 20px;
+    }
+
+    .included-items {
+        margin-top: 10px;
+        font-size: 14px;
+    }
+
+    @media(max-width: 600px) {
+        .checkout-box {
+            padding: 18px;
+        }
+
+        .checkout-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .checkout-address button {
+            width: 100%;
+        }
+    }
+</style>
+
+
+</head>
+
+<body>
+
+<div class="container checkout-container">
+
+<h1 class="page-title">Checkout</h1>
+
+<div class="checkout-box">
+
+    <h2>🛒 Order Summary</h2>
+
+    <!-- Food Items -->
+    {% if cart_items %}
+        <h3>Food Items</h3>
+
+        {% for item in cart_items %}
+            <div class="checkout-item">
+
+                <div>
+                    <h3>{{ item.food_item.name }}</h3>
+                    <p>Restaurant: {{ item.food_item.restaurant.name }}</p>
+                    <p>Quantity: {{ item.quantity }}</p>
+                    <p>Price per item: ₹{{ item.food_item.price }}</p>
+                </div>
+
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- Combo Offers -->
+    {% if combo_cart_items %}
+        <h3 style="margin-top: 25px;">🎁 Combo Offers</h3>
+
+        {% for item in combo_cart_items %}
+            <div class="checkout-item combo-item">
+
+                <div>
+                    <h3>{{ item.combo_offer.name }}</h3>
+
+                    <p>
+                        Restaurant: {{ item.combo_offer.restaurant.name }}
+                    </p>
+
+                    <p>Quantity: {{ item.quantity }}</p>
+
+                    <p>
+                        Combo Price: ₹{{ item.combo_offer.offer_price }}
+                    </p>
+
+                    <div class="included-items">
+                        <strong>Included Items:</strong>
+
+                        {% for combo_item in item.combo_offer.combo_items.all %}
+                            <p>
+                                {{ combo_item.food_item.name }}
+                                × {{ combo_item.quantity }}
+                            </p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    {% if not cart_items and not combo_cart_items %}
+        <p>Your cart is empty.</p>
+    {% endif %}
+
+    <h2 class="checkout-total">
+        Total: ₹{{ total }}
+    </h2>
+
+</div>
+
+
+<!-- Delivery Details -->
+<div class="checkout-box">
+
+    <h2>📍 Delivery Details</h2>
+
+    <form method="POST" class="checkout-address">
+
+        {% csrf_token %}
+
+        <label for="delivery_address">
+            Delivery Address
+        </label>
+
+        <textarea
+            id="delivery_address"
+            name="delivery_address"
+            required
+            placeholder="Enter your full delivery address"
+        ></textarea>
+
+        <button type="submit">
+            Place Order
+        </button>
+
+    </form>
+
+</div>
+
+</div>
+
+</body> 
+</html>

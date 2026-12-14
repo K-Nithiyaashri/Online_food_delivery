@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Favorites</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+</head>
+<body>
+<div class="container">
+    <h1 class="page-title">❤️ My Favorite Foods</h1>
+
+    <div class="food-grid">
+        {% for favorite in favorites %}
+        <div class="food-card">
+            <img src="{{ favorite.food_item.image.url }}" alt="{{ favorite.food_item.name }}">
+
+            <div class="food-details">
+                <h3>{{ favorite.food_item.name }}</h3>
+                <p>{{ favorite.food_item.restaurant.name }}</p>
+                <p class="price">₹{{ favorite.food_item.price }}</p>
+                <form method="POST" action="{% url 'remove_from_favorites' favorite.id %}">
+    {% csrf_token %}
+    <button type="submit" class="favorite-remove-btn">
+        🗑️ Remove Favorite
+    </button>
+</form>
+            </div>
+        </div>
+        {% empty %}
+        <p>No favorite foods yet!</p>
+        {% endfor %}
+    </div>
+
+    <a href="{% url 'home' %}" class="back-btn">← Back to Home</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Delivery - Restaurants</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+</head>
+<body>
+    <header class="navbar">
+    <div class="logo">🍽️ Food Delivery</div>
+
+    <nav>
+    <a href="/">Home</a>
+    <a href="{% url 'restaurant_list' %}">Restaurants</a>
+    <a href="/accounts/login/">Login</a>
+    <a href="{% url 'view_cart' %}" class="cart-nav">
+        🛒 Cart
+    </a>
+    <a href="{% url 'my_orders' %}">My Orders</a>
+</nav>
+</header>
+<section class="hero">
+    <h1>Delicious Food, Delivered Fresh!</h1>
+    <p>Discover your favourite restaurants and enjoy every bite.</p>
+    <a href="#restaurants" class="hero-btn">Explore Restaurants</a>
+</section>
+
+<div class="container">
+    <h1 class="page-title">🍽️ Explore Restaurants</h1>
+    <form method="GET" action="{% url 'restaurant_list' %}" class="search-box">
+    <input type="text" name="search"
+           placeholder="Search restaurants..."
+           value="{{ search }}">
+    <button type="submit">Search</button>
+</form>
+
+    <div class="food-grid" id="restaurants">
+        {% for restaurant in restaurants %}
+        <div class="food-card">
+            <div class="food-details">
+                <h2>{{ restaurant.name }}</h2>
+                {% if restaurant.average_rating %}
+    <p class="restaurant-rating">
+        ⭐ {{ restaurant.average_rating|floatformat:1 }}/5
+    </p>
+{% else %}
+    <p class="restaurant-rating">
+        ⭐ No ratings yet
+    </p>
+{% endif %}
+
+<p class="review-count">
+    💬 {{ restaurant.reviews.count }} Customer Reviews
+</p>
+                <p>{{ restaurant.description }}</p>
+                <p>{{ restaurant.address }}</p>
+
+                <a href="{% url 'restaurant_menu' restaurant.id %}">
+                    View Menu →
+                </a>
+            </div>
+        </div>
+        {% empty %}
+            <p>No restaurants available.</p>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>

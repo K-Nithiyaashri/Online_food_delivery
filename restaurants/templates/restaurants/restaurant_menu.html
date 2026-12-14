@@ -1,0 +1,290 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ restaurant.name }} Menu</title>
+
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1 class="page-title">{{ restaurant.name }}</h1>
+    <h2 class="page-title">Our Food Menu</h2>
+
+    {% if veg_items %}
+    <h2 class="page-title">🥬 Veg</h2>
+    <div class="food-grid">
+        {% for food in veg_items %}
+        <div class="food-card">
+            {% if food.image %}
+                <img src="{{ food.image.url }}" alt="{{ food.name }}">
+            {% endif %}
+            <div class="food-details">
+                <h3>{{ food.name }}</h3>
+                <p>{{ food.description }}</p>
+                <p>Category: {{ food.category }}</p>
+                <span class="food-type">{{ food.food_type }}</span>
+                <p class="price">₹{{ food.price }}</p>
+
+                <form method="POST" action="{% url 'add_to_cart' food.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="cart-btn">🛒 Add to Cart</button>
+                </form>
+
+                <form method="POST" action="{% url 'add_to_favorites' food.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="favorite-btn">❤️ Add to Favorites</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if non_veg_items %}
+    <h2 class="page-title">🍗 Non-Veg</h2>
+    <div class="food-grid">
+        {% for food in non_veg_items %}
+        <div class="food-card">
+            {% if food.image %}
+                <img src="{{ food.image.url }}" alt="{{ food.name }}">
+            {% endif %}
+            <div class="food-details">
+                <h3>{{ food.name }}</h3>
+                <p>{{ food.description }}</p>
+                <p>Category: {{ food.category }}</p>
+                <span class="food-type">{{ food.food_type }}</span>
+                <p class="price">₹{{ food.price }}</p>
+
+                <form method="POST" action="{% url 'add_to_cart' food.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="cart-btn">🛒 Add to Cart</button>
+                </form>
+
+                <form method="POST" action="{% url 'add_to_favorites' food.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="favorite-btn">❤️ Add to Favorites</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if meals_items %}
+    <h2 class="page-title">🍛 Meals</h2>
+    <div class="food-grid">
+        {% for food in meals_items %}
+        <div class="food-card">
+            {% if food.image %}
+                <img src="{{ food.image.url }}" alt="{{ food.name }}">
+            {% endif %}
+            <div class="food-details">
+                <h3>{{ food.name }}</h3>
+                <p>{{ food.description }}</p>
+                <p>Category: {{ food.category }}</p>
+                <span class="food-type">{{ food.food_type }}</span>
+                <p class="price">₹{{ food.price }}</p>
+
+                <form method="POST" action="{% url 'add_to_cart' food.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="cart-btn">🛒 Add to Cart</button>
+                </form>
+
+                <form method="POST" action="{% url 'add_to_favorites' food.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="favorite-btn">❤️ Add to Favorites</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if juice_items %}
+    <h2 class="page-title">🥤 Juices</h2>
+    <div class="food-grid">
+        {% for food in juice_items %}
+        <div class="food-card">
+            {% if food.image %}
+                <img src="{{ food.image.url }}" alt="{{ food.name }}">
+            {% endif %}
+            <div class="food-details">
+                <h3>{{ food.name }}</h3>
+                <p>{{ food.description }}</p>
+                <p>Category: {{ food.category }}</p>
+                <span class="food-type">{{ food.food_type }}</span>
+                <p class="price">₹{{ food.price }}</p>
+
+                <form method="POST" action="{% url 'add_to_cart' food.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="cart-btn">🛒 Add to Cart</button>
+                </form>
+
+                <form method="POST" action="{% url 'add_to_favorites' food.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="favorite-btn">❤️ Add to Favorites</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if beverages_items %}
+    <h2 class="page-title">☕ Beverages</h2>
+    <div class="food-grid">
+        {% for food in beverages_items %}
+        <div class="food-card">
+            {% if food.image %}
+                <img src="{{ food.image.url }}" alt="{{ food.name }}">
+            {% endif %}
+            <div class="food-details">
+                <h3>{{ food.name }}</h3>
+                <p>{{ food.description }}</p>
+                <p>Category: {{ food.category }}</p>
+                <span class="food-type">{{ food.food_type }}</span>
+                <p class="price">₹{{ food.price }}</p>
+
+                <form method="POST" action="{% url 'add_to_cart' food.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="cart-btn">🛒 Add to Cart</button>
+                </form>
+
+                <form method="POST" action="{% url 'add_to_favorites' food.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="favorite-btn">❤️ Add to Favorites</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not veg_items and not non_veg_items and not meals_items and not juice_items and not beverages_items %}
+        <p>No food items available.</p>
+    {% endif %}
+
+    <br>
+
+    <a href="{% url 'restaurant_list' %}" class="back-btn">
+        ← Back to Restaurants
+    </a>
+
+</div>
+
+
+<!-- CUSTOMER REVIEWS -->
+
+<section class="review-section">
+
+    <h2>⭐ Customer Reviews</h2>
+
+    {% if average_rating %}
+        <h3>
+            Average Rating: ⭐ {{ average_rating|floatformat:1 }}/5
+        </h3>
+    {% else %}
+        <p>No ratings yet.</p>
+    {% endif %}
+
+    <p>Total Reviews: {{ reviews|length }}</p>
+
+    <!-- ADD REVIEW FORM -->
+
+    {% if user.is_authenticated %}
+
+        {% if has_ordered %}
+
+            <form method="POST" action="{% url 'add_review' restaurant.id %}">
+                {% csrf_token %}
+
+                <label>Give Rating:</label>
+
+                <select name="rating" required>
+                    <option value="">Select Rating</option>
+                    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                    <option value="4">⭐⭐⭐⭐ Very Good</option>
+                    <option value="3">⭐⭐⭐ Good</option>
+                    <option value="2">⭐⭐ Average</option>
+                    <option value="1">⭐ Poor</option>
+                </select>
+
+                <label>Your Review:</label>
+
+                <textarea
+                    name="comment"
+                    placeholder="Write your review..."
+                    required
+                ></textarea>
+
+                <button type="submit">Submit Review</button>
+            </form>
+
+        {% else %}
+
+            <p>
+                🔒 You can write a review after your order is delivered.
+            </p>
+
+        {% endif %}
+
+    {% else %}
+
+        <p>
+            Please <a href="{% url 'login' %}">login</a> to write a review.
+        </p>
+
+    {% endif %}
+
+    <!-- DISPLAY REVIEWS -->
+
+    {% for review in reviews %}
+
+        <div class="review-card">
+
+            <h4>{{ review.user.username }}</h4>
+
+            <p>⭐ {{ review.rating }}/5</p>
+
+            <p>{{ review.comment }}</p>
+
+            <small>{{ review.created_at|date:"d M Y" }}</small>
+
+            {% if user == review.user %}
+
+                <a href="{% url 'edit_review' review.id %}"
+                   class="edit-review-btn">
+                    ✏️ Edit Review
+                </a>
+
+                <form
+                    method="POST"
+                    action="{% url 'delete_review' review.id %}"
+                    onsubmit="return confirm('Are you sure you want to delete this review?');"
+                >
+                    {% csrf_token %}
+
+                    <button type="submit" class="delete-review-btn">
+                        🗑️ Delete Review
+                    </button>
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No reviews yet. Be the first to review!</p>
+
+    {% endfor %}
+
+</section>
+
+</body>
+</html>

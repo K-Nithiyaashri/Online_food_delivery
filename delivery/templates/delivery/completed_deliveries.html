@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Completed Deliveries</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+
+    <style>
+        body {
+            background: #f5f2ed;
+            font-family: Arial, sans-serif;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #633d26;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #8b542e;
+            color: white;
+        }
+
+        tr:hover {
+            background: #fff5eb;
+        }
+
+        .status {
+            background: #d4edda;
+            color: #155724;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #8b542e;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .back-btn:hover {
+            background: #633d26;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>✅ Completed Deliveries</h1>
+
+    {% if deliveries %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Restaurant</th>
+                    <th>Delivery Address</th>
+                    <th>Status</th>
+                    <th>Delivered At</th>
+                </tr>
+            </thead>
+
+            <tbody style="color: rgb(221, 49, 49);">
+                {% for delivery in deliveries %}
+                <tr>
+                    <td>#{{ delivery.order.id }}</td>
+                    <td>{{ delivery.order.restaurant.name }}</td>
+                    <td>{{ delivery.order.delivery_address }}</td>
+                    <td><span class="status">{{ delivery.status }}</span></td>
+                    <td>{{ delivery.delivered_at|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="empty-message">No completed deliveries yet.</p>
+    {% endif %}
+
+    <a href="{% url 'delivery_dashboard' %}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

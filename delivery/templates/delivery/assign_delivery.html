@@ -1,0 +1,118 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Delivery</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+    <style>
+        .manage-orders-container {
+        max-width: 650px;
+        margin: 50px auto;
+        padding: 35px;
+        background: white;
+        border-radius: 18px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .manage-orders-container h1 {
+        text-align: center;
+        color: #633d26;
+        margin-bottom: 30px;
+    }
+
+    .manage-orders-container label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #493525;
+    }
+
+    .manage-orders-container select {
+        width: 100%;
+        padding: 14px;
+        border: 2px solid #e0cbb8;
+        border-radius: 10px;
+        background: #fffaf2;
+        color: #493525;
+        font-size: 15px;
+        cursor: pointer;
+        outline: none;
+        margin-bottom: 15px;
+    }
+
+    .manage-orders-container select:focus {
+        border-color: #fc8019;
+        box-shadow: 0 0 5px rgba(252,128,25,0.3);
+    }
+
+    .manage-orders-container button {
+        width: 100%;
+        padding: 14px;
+        background: #fc8019;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .manage-orders-container button:hover {
+        background: #d96b0c;
+    }
+    </style>
+</head>
+<body>
+
+<div class="manage-orders-container">
+
+    <h1>🚚 Assign Delivery</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Select Order:</label>
+        <select name="order_id" required>
+            <option value="">Choose Order</option>
+            {% for order in orders %}
+                <option value="{{ order.id }}">
+                    Order #{{ order.id }} - {{ order.restaurant.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Select Delivery Partner:</label>
+        <select name="partner_id" required>
+            <option value="">Choose Partner</option>
+            {% for partner in partners %}
+                <option value="{{ partner.id }}">
+                    {{ partner.user.username }} - {{ partner.vehicle_number }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <button type="submit">Assign Delivery</button>
+    </form>
+
+    {% if not orders %}
+        <p>No orders available for assignment.</p>
+    {% endif %}
+
+    {% if not partners %}
+        <p>No available delivery partners.</p>
+    {% endif %}
+
+    <br>
+    <a href="{% url 'admin_dashboard' %}">Back to Admin Dashboard</a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+</head>
+<body>
+
+<div class="order-detail-container">
+
+    <h1>📦 Order Details #{{ order.id }}</h1>
+
+    <div class="order-detail-card">
+
+        <h2>Customer Information</h2>
+        <p><strong>Customer:</strong> {{ order.customer.username }}</p>
+        <p><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+
+        <h2>Restaurant Information</h2>
+        <p><strong>Restaurant:</strong> {{ order.restaurant.name }}</p>
+
+        <h2>Ordered Food Items</h2>
+
+        <table class="orders-table">
+            <tr>
+                <th>Food Name</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Subtotal</th>
+            </tr>
+
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.food_item.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.price }}</td>
+                <td>₹{% widthratio item.price 1 item.quantity %}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>Total Amount: ₹{{ order.total_amount }}</h3>
+        <p><strong>Order Status:</strong> {{ order.status }}</p>
+        <p><strong>Order Date:</strong> {{ order.created_at }}</p>
+
+        <a href="{% url 'manage_orders' %}" class="back-btn">
+            ← Back to Manage Orders
+        </a>
+
+    </div>
+</div>
+
+</body>
+</html>

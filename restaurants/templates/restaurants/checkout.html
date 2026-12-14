@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Food Delivery</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+</head>
+<style>
+    
+    .checkout-form textarea {
+        width: 100% !important;
+        height: 130px !important;
+        display: block !important;
+        padding: 15px !important;
+        font-size: 16px !important;
+    }
+
+    .checkout-form {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 15px !important;
+    }
+
+    .checkout-form .place-order-btn {
+        align-self: flex-end !important;
+    }
+</style>
+
+<body>
+
+<div class="container checkout-container">
+
+    <h1 class="page-title">Checkout</h1>
+
+    <div class="checkout-card">
+        <h2>Order Summary</h2>
+
+        <div class="order-summary">
+            {% for item in cart_items %}
+                <div class="summary-row">
+                    <span>{{ item.food_item.name }} × {{ item.quantity }}</span>
+                    <span>₹{{ item.food_item.price }}</span>
+                </div>
+            {% endfor %}
+        </div>
+
+        <h2 class="checkout-total">Total: ₹{{ total }}</h2>
+    </div>
+
+    <div class="checkout-card">
+        <h2>Delivery Details</h2>
+
+        <form method="POST" class="checkout-form">
+            {% csrf_token %}
+
+            <label for="delivery_address">Delivery Address</label>
+
+            <textarea
+                id="delivery_address"
+                name="delivery_address"
+                rows="4"
+                required
+                placeholder="Enter your full delivery address"
+            ></textarea>
+
+            <button type="submit" class="place-order-btn">
+                Place Order
+            </button>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

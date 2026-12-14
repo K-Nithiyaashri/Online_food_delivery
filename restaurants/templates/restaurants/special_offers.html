@@ -1,0 +1,201 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Offers | Foodie</title>
+
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+
+    <style>
+        .offers-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .offers-heading {
+            text-align: center;
+            color: #4ce818;
+            margin-bottom: 35px;
+        }
+
+        .combo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .combo-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+            padding-bottom: 20px;
+        }
+
+        .combo-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .combo-content {
+            padding: 20px;
+        }
+
+        .combo-content h3 {
+            color: #0c1037;
+            margin-bottom: 10px;
+        }
+
+        .combo-content p {
+            margin-bottom: 10px;
+        }
+
+        .offer-price {
+            color: #198754;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .original-price {
+            text-decoration: line-through;
+            color: gray;
+            margin-left: 8px;
+        }
+
+        .savings {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .combo-add-btn {
+            width: 100%;
+            padding: 12px;
+            background: #efcc07;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .combo-add-btn:hover {
+            background: #633d26;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #e9e4e0;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+        }
+        .combo-content p {
+    color: #493525;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.combo-restaurant {
+    color: #8b542e !important;
+    font-weight: bold;
+}
+
+.combo-description {
+    color: #493525 !important;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="offers-container">
+
+    <a href="{% url 'home' %}" class="back-link">
+        ← Back to Home
+    </a>
+
+    <h1 class="offers-heading">🎁 Special Combo Offers</h1>
+
+    <div class="combo-grid">
+
+        {% for combo in combo_offers %}
+
+        <div class="combo-card">
+
+            {% if combo.image %}
+                <img src="{{ combo.image.url }}" alt="{{ combo.name }}">
+            {% endif %}
+
+            <div class="combo-content">
+
+                <h3>{{ combo.name }}</h3>
+
+                <p class="combo-restaurant">
+    🏪 Restaurant: {{ combo.restaurant.name }}
+</p>
+
+<p class="combo-description">
+    {{ combo.description|default:"No description available." }}
+</p>
+
+                <h3 class="offer-price" style="color: #8b542e;">
+                    ₹{{ combo.offer_price }}
+
+                    <span class="original-price">
+                        ₹{{ combo.original_price }}
+                    </span>
+                </h3>
+
+                <p class="savings">
+                    You Save ₹{{ combo.savings }}
+                </p>
+
+                <h4>Items Included:</h4>
+
+                {% for combo_item in combo.combo_items.all %}
+                    <p>
+                        {{ combo_item.food_item.name }}
+                        × {{ combo_item.quantity }}
+                    </p>
+                {% endfor %}
+
+                {% if user.is_authenticated %}
+                    <form method="POST"
+                          action="{% url 'add_combo_to_cart' combo.id %}">
+                        {% csrf_token %}
+
+                        <button type="submit" class="combo-add-btn">
+                            🛒 Add Combo to Cart
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">
+                        Login to Add Combo
+                    </a>
+                {% endif %}
+
+            </div>
+        </div>
+
+        {% empty %}
+
+            <p class="empty-message">No special offers available.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

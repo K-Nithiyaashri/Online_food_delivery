@@ -1,0 +1,37 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Review</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+</head>
+<body>
+
+<div class="container">
+    <h1 class="page-title">✏️ Edit Your Review</h1>
+
+    <form method="POST" class="review-section">
+        {% csrf_token %}
+
+        <label>Rating:</label>
+        <select name="rating" required>
+            <option value="5" {% if review.rating == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4" {% if review.rating == 4 %}selected{% endif %}>⭐⭐⭐⭐ Very Good</option>
+            <option value="3" {% if review.rating == 3 %}selected{% endif %}>⭐⭐⭐ Good</option>
+            <option value="2" {% if review.rating == 2 %}selected{% endif %}>⭐⭐ Average</option>
+            <option value="1" {% if review.rating == 1 %}selected{% endif %}>⭐ Poor</option>
+        </select>
+
+        <label>Your Review:</label>
+        <textarea name="comment" required>{{ review.comment }}</textarea>
+
+        <button type="submit">Update Review</button>
+        <a href="{% url 'restaurant_menu' review.restaurant.id %}" class="back-btn">Cancel</a>
+    </form>
+</div>
+
+</body>
+</html>

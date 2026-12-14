@@ -1,0 +1,280 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo QR Payment</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .payment-box {
+            max-width: 430px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            text-align: center;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+
+        h1 {
+            color: #198754;
+        }
+
+        .amount {
+            color: #198754;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 12px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #198754;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #146c43;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .otp {
+            font-size: 25px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            color: #198754;
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .error {
+            color: red;
+            margin-top: 12px;
+        }
+
+        .success {
+            color: green;
+            margin-top: 12px;
+        }
+
+        .section {
+            margin-top: 25px;
+        }
+
+        .note {
+            font-size: 13px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="payment-box">
+
+    <h1>Demo Payment</h1>
+
+    <h3>Order #{{ order.id }}</h3>
+
+    <h2 class="amount">₹{{ payment.amount }}</h2>
+
+    <p>Scan this demo QR code</p>
+
+    <div id="qrcode"></div>
+
+    <hr>
+
+    <!-- Mobile Number Section -->
+
+    <div class="section">
+
+        <h3>Enter Mobile Number</h3>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <input
+                type="tel"
+                name="mobile"
+                id="mobile"
+                placeholder="Enter 10-digit mobile number"
+                maxlength="10"
+                pattern="[0-9]{10}"
+                value="{{ mobile|default:'' }}"
+                required
+            >
+
+            <button type="submit">
+                Generate OTP
+            </button>
+
+        </form>
+
+    </div>
+
+    {% if otp %}
+
+        <hr>
+
+        <!-- Demo OTP Section -->
+
+        <div class="section">
+
+            <h3>OTP</h3>
+
+            <div class="otp">{{ otp }}</div>
+
+            <p class="note">
+                This is a simulated OTP for project testing.
+                No SMS will be sent.
+            </p>
+
+            <h3>Verify OTP</h3>
+
+            <form id="otp-form">
+
+                {% csrf_token %}
+
+                <input
+                    type="text"
+                    id="otp"
+                    placeholder="Enter 6-digit OTP"
+                    maxlength="6"
+                    inputmode="numeric"
+                    pattern="[0-9]{6}"
+                    required
+                >
+
+                <button type="submit" id="verify-btn">
+                    Verify OTP
+                </button>
+
+            </form>
+
+            <p id="message"></p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+    // Generate QR Code
+    const qrContainer = document.getElementById("qrcode");
+
+    if (typeof QRCode !== "undefined") {
+        new QRCode(qrContainer, {
+            text: "Payment ID: {{ payment.id }} | Total Amount: Rs. {{ payment.amount }}",
+            width: 200,
+            height: 200,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    } else {
+        qrContainer.innerText = "QR Code library could not load. Please check your internet connection.";
+    }
+
+    // OTP Verification
+    const otpForm = document.getElementById("otp-form");
+
+    if (otpForm) {
+
+        otpForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const button = document.getElementById("verify-btn");
+            const message = document.getElementById("message");
+
+            button.disabled = true;
+            message.innerText = "Verifying OTP...";
+
+            const formData = new URLSearchParams();
+
+            formData.append("order_id", "{{ order.id }}");
+            formData.append(
+                "otp",
+                document.getElementById("otp").value
+            );
+
+            const csrfToken = document.querySelector(
+                '[name=csrfmiddlewaretoken]'
+            ).value;
+
+            try {
+                const response = await fetch(
+                    "{% url 'verify_payment' %}",
+                    {
+                        method: "POST",
+                        headers: {
+                            "X-CSRFToken": csrfToken,
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        body: formData
+                    }
+                );
+
+                const data = await response.json();
+
+                if (data.status === "success") {
+                    message.className = "success";
+                    message.innerText = "Payment Successful!";
+                    window.location.href = data.redirect_url;
+                } else {
+                    message.className = "error";
+                    message.innerText = data.message || "Invalid OTP";
+                    button.disabled = false;
+                }
+
+            } catch (error) {
+                message.className = "error";
+                message.innerText = "Something went wrong.";
+                button.disabled = false;
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

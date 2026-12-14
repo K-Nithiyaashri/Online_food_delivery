@@ -1,0 +1,284 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders</title>
+
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+
+    <style>
+        .order-card {
+            margin-bottom: 30px;
+        }
+
+        .order-tracking {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .order-tracking span {
+            padding: 11px 15px;
+            border-radius: 25px;
+            background: #eeeeee;
+            color: #777;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .order-tracking span.completed {
+            background: #d1e7dd;
+            color: #146c43;
+        }
+
+        .order-tracking span.active {
+            background: #198754;
+            color: white;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        .cancelled-status {
+            color: #dc3545;
+            background: #ffe5e5;
+            padding: 13px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .cancel-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin: 15px 0;
+        }
+
+        .cancel-btn:hover {
+            background: #b02a37;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .status-badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.accepted,
+        .status-badge.preparing,
+        .status-badge.ready {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .status-badge.out-for-delivery {
+            background: #cff4fc;
+            color: #055160;
+        }
+
+        .status-badge.delivered {
+            background: #d1e7dd;
+            color: #146c43;
+        }
+
+        .status-badge.cancelled {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        @media(max-width: 600px) {
+            .order-tracking {
+                gap: 8px;
+            }
+
+            .order-tracking span {
+                font-size: 11px;
+                padding: 9px 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 class="page-title">📦 My Orders</h1>
+
+    <a href="{% url 'dashboard' %}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+    {% for order in orders %}
+
+    <div class="food-card order-card">
+
+        <div class="food-details">
+
+            <h2>Order #{{ order.id }}</h2>
+
+            <p>Restaurant: {{ order.restaurant.name }}</p>
+
+            <p>Delivery Address: {{ order.delivery_address }}</p>
+
+            <p>Total: ₹{{ order.total_amount }}</p>
+
+            <p>Order Date: {{ order.created_at }}</p>
+
+            <p>
+                Last Updated:
+                {{ order.updated_at|date:"d M Y, h:i A" }}
+            </p>
+
+            <p>
+                <strong>Order Status:</strong>
+
+                <span class="status-badge {{ order.status|lower|slugify }}">
+                    {{ order.status }}
+                </span>
+            </p>
+
+            {% if order.status == 'Cancelled' %}
+
+                <p><strong>Delivery Status:</strong> Not Applicable</p>
+
+            {% elif order.delivery %}
+
+                <p>
+                    <strong>Delivery Status:</strong>
+                    {{ order.delivery.status }}
+                </p>
+
+            {% else %}
+
+                <p>
+                    <strong>Delivery Status:</strong>
+                    Waiting for delivery partner assignment
+                </p>
+
+            {% endif %}
+
+
+            <h3>📦 Order Tracking</h3>
+
+            {% if order.status == 'Cancelled' %}
+
+                <p class="cancelled-status">
+                    ❌ This order has been cancelled.
+                </p>
+
+            {% else %}
+
+                <div class="order-tracking">
+
+                    {% for step in status_steps %}
+
+                        <span class="
+                            {% if forloop.counter0 < order.status_index %}
+                                completed
+                            {% elif forloop.counter0 == order.status_index %}
+                                active
+                            {% endif %}
+                        ">
+
+                            {% if forloop.counter0 < order.status_index %}
+                                ✓
+                            {% elif forloop.counter0 == order.status_index %}
+                                ●
+                            {% else %}
+                                ○
+                            {% endif %}
+
+                            {{ step }}
+
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            {% if order.status == 'Pending' or order.status == 'Accepted' %}
+
+                <form method="POST" action="{% url 'cancel_order' order.id %}">
+
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        class="cancel-btn"
+                        onclick="return confirm('Are you sure you want to cancel this order?')"
+                    >
+                        Cancel Order
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <h3>Ordered Items</h3>
+
+            {% for item in order.items.all %}
+
+                <p>
+                    {{ item.food_item.name }} × {{ item.quantity }}
+                </p>
+
+            {% endfor %}
+            {% for combo in order.combo_items.all %}
+
+    <div class="ordered-combo">
+
+        <h4>🎁 {{ combo.combo_name }}</h4>
+
+        <p>Quantity: {{ combo.quantity }}</p>
+
+        <p>Combo Price: ₹{{ combo.price }}</p>
+
+        {% if combo.combo_offer %}
+            <strong>Combo Includes:</strong>
+
+            {% for combo_item in combo.combo_offer.combo_items.all %}
+                <p>
+                    {{ combo_item.food_item.name }}
+                    × {{ combo_item.quantity }}
+                </p>
+            {% endfor %}
+        {% endif %}
+
+    </div>
+
+{% endfor %}
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+        <h2>No orders yet!</h2>
+
+    {% endfor %}
+
+
+    <a href="{% url 'restaurant_list' %}" class="back-btn">
+        ← Continue Shopping
+    </a>
+
+</div>
+
+</body>
+</html>

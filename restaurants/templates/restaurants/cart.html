@@ -1,0 +1,491 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart - Food Delivery</title>
+
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #faf5ed;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #30291f;
+        }
+
+        .container {
+            max-width: 1050px;
+            width: 94%;
+            margin: 40px auto;
+        }
+
+        .page-title {
+            text-align: center;
+            color: #814522;
+            margin-bottom: 35px;
+        }
+
+        .cart-section-title {
+            color: #814522;
+            margin: 35px 0 20px;
+            font-size: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ead9c8;
+        }
+
+        /* Combo Card */
+
+        .combo-cart-card {
+            display: flex;
+            gap: 25px;
+            padding: 22px;
+            margin-bottom: 22px;
+            background: #fff;
+            border-radius: 18px;
+            border: 1px solid #eee1d4;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.07);
+            transition: 0.3s;
+        }
+
+        .combo-cart-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .combo-image {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 14px;
+            background: #eee4d5;
+        }
+
+        .combo-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .combo-details h3 {
+            color: #814522;
+            font-size: 23px;
+            margin-bottom: 10px;
+        }
+
+        .combo-restaurant {
+            color: #a35b2c;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .combo-description {
+            color: #76695d;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .combo-includes {
+            background: #faf5ed;
+            padding: 13px 17px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .combo-includes h4 {
+            color: #814522;
+            margin-bottom: 8px;
+        }
+
+        .combo-includes p {
+            color: #655446;
+            font-size: 14px;
+            margin: 6px 0;
+        }
+
+        /* Quantity Buttons */
+
+        .quantity-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            padding: 6px;
+            margin: 12px 0;
+            background: #fff5eb;
+            border: 1px solid #ead9c8;
+            border-radius: 10px;
+        }
+
+        .quantity-control button {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 8px;
+            background: #8b542e;
+            color: white;
+            font-size: 23px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .quantity-control button:hover {
+            background: #633d26;
+        }
+
+        .quantity-control span {
+            min-width: 25px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        /* Price */
+
+        .combo-price {
+            color: #198754;
+            font-weight: bold;
+            font-size: 16px;
+            margin: 9px 0;
+        }
+
+        .combo-subtotal {
+            color: #814522;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        /* Remove Button */
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .remove-btn:hover {
+            background: #b02a37;
+            transform: translateY(-2px);
+        }
+
+        /* Cart Total */
+
+        .cart-total {
+            background: white;
+            padding: 25px;
+            margin-top: 30px;
+            border-radius: 14px;
+            text-align: right;
+            color: #e56d0b;
+            font-size: 27px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+
+        .cart-actions {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .cart-actions a {
+            display: inline-block;
+            text-decoration: none;
+            padding: 14px 23px;
+            border-radius: 9px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .cart-btn {
+            background: #fc8019;
+            color: white;
+        }
+
+        .cart-btn:hover {
+            background: #e56d0b;
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            background: #8b542e;
+            color: white;
+        }
+
+        .back-btn:hover {
+            background: #633d26;
+        }
+
+        .empty-cart {
+            background: white;
+            padding: 45px 20px;
+            border-radius: 15px;
+            text-align: center;
+            color: #806d5c;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .food-card {
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            background: white;
+        }
+
+        .food-card .food-details h3 {
+            color: #814522;
+        }
+
+        @media(max-width: 650px) {
+            .combo-cart-card {
+                flex-direction: column;
+                padding: 17px;
+            }
+
+            .combo-image {
+                width: 100%;
+                height: 210px;
+            }
+
+            .combo-details h3 {
+                font-size: 20px;
+            }
+
+            .cart-actions {
+                flex-direction: column;
+            }
+
+            .cart-actions a {
+                text-align: center;
+            }
+
+            .cart-total {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1 class="page-title">🛒 My Shopping Cart</h1>
+
+    {% if not cart_items and not combo_cart_items %}
+
+        <div class="empty-cart">
+            <h2>Your Cart is Empty!</h2>
+            <p>Explore restaurants and add your favourite food.</p>
+            <br>
+            <a href="{% url 'restaurant_list' %}" class="cart-btn">
+                Explore Restaurants
+            </a>
+        </div>
+
+    {% else %}
+
+        <!-- Food Items -->
+
+        {% if cart_items %}
+
+            <h2 class="cart-section-title">🍔 Food Items</h2>
+
+            {% for item in cart_items %}
+
+            <div class="food-card">
+
+                {% if item.food_item.image %}
+                    <img src="{{ item.food_item.image.url }}"
+                         alt="{{ item.food_item.name }}">
+                {% endif %}
+
+                <div class="food-details">
+
+                    <h3>{{ item.food_item.name }}</h3>
+
+                    <p>
+                        Restaurant: {{ item.food_item.restaurant.name }}
+                    </p>
+
+                    <form method="POST"
+                          action="{% url 'update_cart' item.id %}"
+                          class="quantity-control">
+
+                        {% csrf_token %}
+
+                        <button type="submit" name="action"
+                                value="decrease">−</button>
+
+                        <span>{{ item.quantity }}</span>
+
+                        <button type="submit" name="action"
+                                value="increase">+</button>
+
+                    </form>
+
+                    <p>Price: ₹{{ item.food_item.price }}</p>
+
+                    <p class="price">
+                        Subtotal:
+                        ₹{% widthratio item.food_item.price 1 item.quantity %}
+                    </p>
+
+                    <form method="POST"
+                          action="{% url 'remove_from_cart' item.id %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="remove-btn">
+                            Remove
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <!-- Combo Offers -->
+
+        {% if combo_cart_items %}
+
+            <h2 class="cart-section-title">
+                🎁 Special Combo Offers
+            </h2>
+
+            {% for item in combo_cart_items %}
+
+            <div class="combo-cart-card">
+
+                {% if item.combo_offer.image %}
+
+                    <img src="{{ item.combo_offer.image.url }}"
+                         class="combo-image"
+                         alt="{{ item.combo_offer.name }}">
+
+                {% endif %}
+
+                <div class="combo-details">
+
+                    <h3>🔥 {{ item.combo_offer.name }}</h3>
+
+                    <p class="combo-restaurant">
+                        🏪 {{ item.combo_offer.restaurant.name }}
+                    </p>
+
+                    <p class="combo-description">
+                        {{ item.combo_offer.description }}
+                    </p>
+
+                    <div class="combo-includes">
+
+                        <h4>🍽 Combo Includes</h4>
+
+                        {% for combo_item in item.combo_offer.combo_items.all %}
+
+                            <p>
+                                ✓ {{ combo_item.food_item.name }}
+                                × {{ combo_item.quantity }}
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Quantity Control -->
+
+                    <form method="POST"
+                          action="{% url 'update_combo_cart' item.id %}"
+                          class="quantity-control">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                name="action"
+                                value="decrease">−</button>
+
+                        <span>{{ item.quantity }}</span>
+
+                        <button type="submit"
+                                name="action"
+                                value="increase">+</button>
+
+                    </form>
+
+                    <!-- Combo Price -->
+
+                    <p class="combo-price">
+                        Offer Price: ₹{{ item.combo_offer.offer_price }}
+                    </p>
+
+                    <p class="combo-subtotal">
+                        Subtotal:
+                        ₹{% widthratio item.combo_offer.offer_price 1 item.quantity %}
+                    </p>
+
+                    <!-- Remove Combo -->
+
+                    <form method="POST"
+                          action="{% url 'remove_combo_from_cart' item.id %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="remove-btn">
+                            🗑 Remove Combo
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endif %}
+
+
+    <!-- Total -->
+
+    <h2 class="cart-total">
+        Total: ₹{{ total|floatformat:2 }}
+    </h2>
+
+
+    <!-- Actions -->
+
+    <div class="cart-actions">
+
+        <a href="{% url 'checkout' %}" class="cart-btn">
+            Proceed to Checkout →
+        </a>
+
+        <a href="{% url 'restaurant_list' %}" class="back-btn">
+            ← Continue Shopping
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

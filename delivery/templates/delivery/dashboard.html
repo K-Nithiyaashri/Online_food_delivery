@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Dashboard</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+</head>
+<body class="dashboard-page">
+    <video autoplay muted loop playsinline class="dashboard-video-bg">
+    <source src="{% static 'restaurants/videos/home-bg.mp4' %}" type="video/mp4">
+</video>
+<div class="dashboard-video-overlay"></div>
+
+<div class="manage-orders-container">
+
+    <h1>🚚 Delivery Partner Dashboard</h1>
+
+    <h3 style="color: rgb(211, 101, 37);">Welcome, {{ partner.user.username }}!</h3>
+    
+
+
+<p>
+    <strong style="color: rgb(211, 101, 37);">Availability:</strong>
+    {% if partner.is_available %}
+        <span style="color: green;">Available</span>
+    {% else %}
+        <span style="color: red;">Not Available</span>
+    {% endif %}
+</p>
+
+<form method="POST" action="{% url 'update_availability' %}">
+    {% csrf_token %}
+    <button type="submit">
+        {% if partner.is_available %}
+            Go Offline
+        {% else %}
+            Go Online
+        {% endif %}
+    </button>
+</form>
+
+    <table class="orders-table">
+        <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Restaurant</th>
+            <th>Delivery Address</th>
+            <th>Status</th>
+            <th>Update Status</th>
+        </tr>
+
+        {% for delivery in deliveries %}
+        <tr>
+            <td>#{{ delivery.order.id }}</td>
+            <td>{{ delivery.order.customer.username }}</td>
+            <td>{{ delivery.order.restaurant.name }}</td>
+            <td>{{ delivery.order.delivery_address }}</td>
+            <td>{{ delivery.status }}</td>
+            <td>
+    <form method="POST" action="{% url 'update_delivery_status' delivery.id %}">
+        {% csrf_token %}
+
+        <select name="status">
+            {% for value, label in delivery.DELIVERY_STATUS %}
+                <option value="{{ value }}" {% if delivery.status == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Update</button>
+    </form>
+</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No deliveries assigned yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <a href="{% url 'home' %}" class="back-btn">Back to Home</a>
+    <a href="{% url 'completed_deliveries' %}" class="btn">
+    View Completed Deliveries
+</a>
+<a href="{% url 'manage_orders' %}">📦 Manage Customer Orders</a>
+{% if user.is_staff %}
+    <a href="{% url 'manage_delivery_partners' %}">
+        🚴 Manage Delivery Partners
+    </a>
+{% endif %}
+
+</div>
+
+</body>
+</html>

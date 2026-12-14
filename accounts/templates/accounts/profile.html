@@ -1,0 +1,38 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1 class="page-title">👤 My Profile</h1>
+
+        <form method="POST" class="profile-form">
+            {% csrf_token %}
+
+            <label>Username</label>
+            <input type="text" value="{{ request.user.username }}" readonly>
+
+            <label>Email</label>
+            <input type="email" value="{{ request.user.email }}" readonly>
+
+            <label>Phone Number</label>
+            <input type="text" name="phone"
+                   value="{{ profile.phone }}" required>
+
+            <label>Delivery Address</label>
+            <textarea name="address" required>{{ profile.address }}</textarea>
+
+            <button type="submit">Update Profile</button>
+        </form>
+        <a href="{% url 'dashboard' %}" class="back-btn">
+    ← Back to Dashboard
+        </a>
+    </div>
+</body>
+</html>

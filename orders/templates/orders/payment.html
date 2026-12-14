@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Payment</title>
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+
+    <style>
+        .payment-container {
+            max-width: 450px;
+            margin: 70px auto;
+            padding: 30px;
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+
+        .payment-container button {
+            padding: 12px 25px;
+            background: #198754;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #payment-message {
+            margin-top: 15px;
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+<div class="payment-container">
+    <h1>Payment</h1>
+
+    <h3>Order #{{ order.id }}</h3>
+    <h2>Amount: ₹{{ payment.amount }}</h2>
+
+    <p>Click below to generate your demo QR payment.</p>
+
+    <button type="button" id="pay-btn">Generate QR Code</button>
+
+    <p id="payment-message"></p>
+</div>
+
+<script>
+function getCookie(name) {
+    let value = null;
+
+    if (document.cookie) {
+        document.cookie.split(";").forEach(cookie => {
+            cookie = cookie.trim();
+
+            if (cookie.startsWith(name + "=")) {
+                value = decodeURIComponent(
+                    cookie.substring(name.length + 1)
+                );
+            }
+        });
+    }
+
+    return value;
+}
+
+document.getElementById("pay-btn").addEventListener("click", async function () {
+
+    const button = this;
+    const message = document.getElementById("payment-message");
+
+    button.disabled = true;
+    message.innerText = "Preparing demo payment...";
+
+    try {
+        const response = await fetch(
+            "{% url 'create_payment' order.id %}",
+            {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie("csrftoken")
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Payment creation failed.");
+        }
+
+        window.location.href = data.redirect_url;
+
+    } catch (error) {
+        message.innerText = error.message;
+        button.disabled = false;
+    }
+});
+</script>
+
+</body>
+</html>

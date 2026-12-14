@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'restaurants/css/style.css' %}">
+    
+</head>
+<body class="dashboard-page">
+    <video autoplay muted loop playsinline class="dashboard-video-bg">
+    <source src="{% static 'restaurants/videos/home-bg.mp4' %}" type="video/mp4">
+</video>
+<div class="dashboard-video-overlay"></div>
+
+<div class="container">
+    <h1 class="page-title">📊 Admin Dashboard</h1>
+    
+
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <h3>Total Orders</h3>
+            <h2>{{ total_orders }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Customers</h3>
+            <h2>{{ total_customers }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Total Revenue</h3>
+            <h2>₹{{ total_revenue }}</h2>
+        </div>
+
+    </div>
+    <a href="{% url 'assign_delivery' %}" class="view-btn">
+    🚚 Assign Delivery
+</a>
+
+    <a href="{% url 'home' %}" class="back-btn">← Back to Home</a>
+</div>
+
+</body>
+</html>
